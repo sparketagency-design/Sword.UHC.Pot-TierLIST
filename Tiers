@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MC Tiers Clone</title>
+<style>
+  /* --- THEME COLORS --- */
+  :root {
+    --bg-dark: #0b1220;
+    --bg-card: #111c33;
+    --accent: #f5b942;
+    --text-main: #ffffff;
+    --text-dim: #aaaaaa;
+  }
+
+  body { margin:0; font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-dark); color: var(--text-main); }
+
+  /* NAVBAR */
+  .navbar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:15px 30px; background:#0f1a2e; box-shadow:0 2px 10px rgba(0,0,0,0.5);
+  }
+  .logo { font-size:24px; font-weight:bold; color: var(--accent); }
+  .nav-links span { margin:0 15px; color: var(--text-dim); cursor:pointer; transition: 0.3s; }
+  .nav-links span:hover { color: var(--accent); }
+  .search { background:#1c2a44; border:none; padding:8px 12px; border-radius:8px; color:white; }
+
+  /* CATEGORY BAR */
+  .categories { display:flex; gap:15px; padding:20px; overflow-x:auto; }
+  .cat { padding:10px 15px; background: var(--bg-card); border-radius:12px; cursor:pointer; color:#ccc; white-space: nowrap; }
+  .cat.active { background:#1e2f55; color:white; border: 1px solid var(--accent); }
+
+  /* TABLE / ROWS */
+  .container { width:90%; max-width: 1000px; margin:auto; }
+  .row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:15px; margin:10px 0; border-radius:12px;
+    background: var(--bg-card); box-shadow:0 0 8px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+  }
+  .row:hover { transform: scale(1.01); }
+
+  .rank { font-size:22px; font-weight:bold; width:50px; color: var(--accent); }
+  .player { display:flex; align-items:center; gap:15px; flex:1; }
+  .player img { width:50px; height:50px; border-radius:8px; background: #000; }
+  .name { font-weight:bold; font-size: 18px; }
+  
+  /* REGION TAGS */
+  .region { padding:6px 12px; border-radius:6px; font-size: 12px; font-weight: bold; min-width: 30px; text-align: center; }
+  .na { background:#7a2e2e; }
+  .eu { background:#2e7a4d; }
+
+  .tiers { display:flex; gap:8px; margin-left: 20px; }
+  .tier {
+    width:32px; height:32px; border-radius:6px;
+    background:#1c2a44; display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight: bold; border: 1px solid #333;
+  }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo">MC TIERS</div>
+  <div class="nav-links">
+    <span>Home</span>
+    <span>Rankings</span>
+    <span>Discord</span>
+    <span>API</span>
+  </div>
+  <input class="search" id="playerSearch" placeholder="Search player...">
+</div>
+
+<div class="categories">
+  <div class="cat active">Overall</div>
+  <div class="cat">Vanilla</div>
+  <div class="cat">UHC</div>
+  <div class="cat">Pot</div>
+  <div class="cat">Sword</div>
+  <div class="cat">Axe</div>
+</div>
+
+<div class="container" id="list"></div>
+
+<script>
+/* DATA: Add or remove players here */
+const players = [
+  {rank:1, name:'ItzRealMe', region:'NA', tiers: ['HT1', 'LT2', 'HT3']},
+  {rank:2, name:'coldified', region:'EU', tiers: ['HT1', 'HT2', 'LT3']},
+  {rank:3, name:'Swight', region:'NA', tiers: ['LT1', 'LT2', 'HT3']},
+  {rank:4, name:'janekv', region:'EU', tiers: ['HT2', 'LT2', 'LT2']},
+  {rank:5, name:'BlvckWlf', region:'EU', tiers: ['LT1', 'HT3', 'LT3']}
+];
+
+const list = document.getElementById('list');
+
+function renderPlayers(data) {
+  list.innerHTML = '';
+  data.forEach(p => {
+    const row = document.createElement('div');
+    row.className='row';
+
+    // Generate tier circles dynamically
+    const tierHtml = p.tiers.map(t => `<div class="tier">${t}</div>`).join('');
+
+    row.innerHTML = `
+      <div class="rank">${p.rank}.</div>
+      <div class="player">
+        <img src="https://mc-heads.net/avatar/${p.name}" alt="${p.name}">
+        <div>
+          <div class="name">${p.name}</div>
+          <div style="color:#aaa;font-size:12px;">Combat Master</div>
+        </div>
+      </div>
+      <div class="region ${p.region.toLowerCase()}">${p.region}</div>
+      <div class="tiers">${tierHtml}</div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+// Initial Load
+renderPlayers(players);
+
+// Basic Search Functionality
+document.getElementById('playerSearch').addEventListener('input', (e) => {
+  const val = e.target.value.toLowerCase();
+  const filtered = players.filter(p => p.name.toLowerCase().includes(val));
+  renderPlayers(filtered);
+});
+</script>
+
+</body>
+</html>  
